@@ -1,0 +1,53 @@
+import Admin from '@/pages/admin/Admin.vue'
+import Login from '@/pages/auth/Login.vue'
+import Register from '@/pages/auth/Register.vue'
+import Forbidden from '@/pages/Forbidden.vue'
+import BookDetail from '@/pages/member/BookDetail.vue'
+import Member from '@/pages/member/Member.vue'
+import MyLoans from '@/pages/member/MyLoans.vue'
+import { useAuth } from '@/stores/auth'
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    { path: '/login', component: Login, meta: { guest: true } },
+    { path: '/register', component: Register, meta: { guest: true } },
+
+    { path: '/', redirect: '/books' },
+    { path: '/myloans', component: MyLoans, meta: { auth: true, role: 'member' } },
+    { path: '/admin', component: Admin, meta: { auth: true, role: 'admin' } },
+
+    { path: '/books', component: Member, meta: { auth: true, role: 'member' } },
+    { path: '/books/:id', component: BookDetail, meta: { auth: true, role: 'member' } },
+
+    { path: '/forbidden', component: Forbidden },
+  ],
+})
+
+router.beforeEach(async (to) => {
+  const token = localStorage.getItem('token')
+  const auth = useAuth()
+
+  if (token && !auth.user) {
+    await auth.fetchUser()
+  }
+
+  if (to.meta.guest && auth.user) {
+    if (auth.user.role === 'admin') {
+      return '/admin'
+    }
+    
+    return '/'
+  }
+
+  if (to.meta.auth && !auth.user) {
+    return '/login'
+  }
+
+  if (to.meta.role && to.meta.role !== auth?.user?.role) {
+    return '/forbidden'
+  }
+})
+
+export default router
