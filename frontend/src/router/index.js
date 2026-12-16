@@ -1,4 +1,7 @@
-import Admin from '@/pages/admin/Admin.vue'
+import Dashboard from '@/pages/admin/Dashboard.vue'
+import DetailLoans from '@/pages/admin/DetailLoans.vue'
+import Loans from '@/pages/admin/Loans.vue'
+import Users from '@/pages/admin/Users.vue'
 import Login from '@/pages/auth/Login.vue'
 import Register from '@/pages/auth/Register.vue'
 import Forbidden from '@/pages/Forbidden.vue'
@@ -15,8 +18,13 @@ const router = createRouter({
     { path: '/register', component: Register, meta: { guest: true } },
 
     { path: '/', redirect: '/books' },
+
     { path: '/myloans', component: MyLoans, meta: { auth: true, role: 'member' } },
-    { path: '/admin', component: Admin, meta: { auth: true, role: 'admin' } },
+    { path: '/admin', component: Dashboard, meta: { auth: true, role: 'admin' } },
+    { path: '/admin/users', component: Users, meta: { auth: true, role: 'admin' } },
+
+    { path: '/admin/loans', component: Loans, meta: { auth: true, role: 'admin' } },
+    { path: '/admin/loans/:id', component: DetailLoans, meta: { auth: true, role: 'admin' } },
 
     { path: '/books', component: Member, meta: { auth: true, role: 'member' } },
     { path: '/books/:id', component: BookDetail, meta: { auth: true, role: 'member' } },

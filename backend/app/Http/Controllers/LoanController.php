@@ -12,9 +12,23 @@ class LoanController extends Controller
 {
     public function index () {
         $data = Loan::with('book')->with('user')->latest()->get();
+        $total = Loan::count();
+        $totalPending = Loan::where('status', 'pending')->count();
+        $totalApprove = Loan::where('status', 'approved')->count();
+        $totalComplete = Loan::where('status', 'completed')->count();
+        $totalReject = Loan::where('status', 'rejected')->count();
+        $totalCancel = Loan::where('status', 'canceled')->count();
 
         return response()->json([
             'success' => true,
+            'total' => [
+                'total' => $total,
+                'pending' => $totalPending,
+                'approved' => $totalApprove,
+                'completed' => $totalComplete,
+                'rejected' => $totalReject,
+                'canceled' => $totalCancel,
+            ],
             'data' => $data
         ]);
     }
@@ -65,53 +79,75 @@ class LoanController extends Controller
         ], 201);
     }
 
-    public function updateStatus (Request $request, $id) {
+    public function handleApprove (Request $request, $id) {
         $validated = $request->validate([
-            'status' => 'required|in:pending,approved,completed,rejected',
-            'loan_date' => 'nullable',
-            'due_date' => 'nullable',
-            'returned_at' => 'nullable',
+            'loan_date' => 'required|date|before_or_equal:due_date',
+            'due_date' => 'required|date|after_or_equal:loan_date'
         ]);
 
         DB::transaction(function () use ($validated, $id) {
-            $loan = Loan::whereKey($id)->lockForUpdate()->firstOrFail();
-            $book = Book::whereKey($loan->book_id)->lockForUpdate()->firstOrFail();
+            $loan = Loan::whereKey($id)->with('book')->first();
+            $book = Book::where('id', $loan->book_id)->lockForUpdate()->firstOrFail();
 
-            $oldStatus = $loan->status;
-            $newStatus = $validated['status'];
+            if (!$loan) {
+                abort(404, 'Peminjaman tidak ditemukan');
+            }
 
-            if ($oldStatus == $newStatus) {
-                // throw ValidationException::withMessages([
-                //     'message' => 'Status tidak berubah'
-                // ]);
-            } else if (in_array($oldStatus, ['completed', 'rejected', 'canceled'])) {
+            if (in_array($loan->status, ['completed', 'rejected', 'canceled'])) {
                 throw ValidationException::withMessages([
-                    'message' => 'Peminjaman ini sudah berakhir'
-                ]);
-            } else if ($oldStatus === 'pending' && $newStatus === 'approved') {
-                if ($book->stock < 1) {
-                    throw ValidationException::withMessages([
-                        'message' => 'Stok buku habis'
-                    ]);
-                }
-
-                $book->decrement('stock');  
-            } elseif ($oldStatus === 'pending' && $newStatus === 'rejected') {
-
-            } elseif ($oldStatus === 'approved' && $newStatus === 'completed') {
-                $book->increment('stock');
-            } else {
-                throw ValidationException::withMessages([
-                    'message' => 'Perubahan tidak valid'
+                    'Peminjaman ini sudah berakhir'
                 ]);
             }
 
-            $loan->update($validated);
+            if ($loan->loan_date && $loan->due_date) {
+                throw ValidationException::withMessages([
+                    'Tanggal peminjaman dan pengembalian sudah ditetapkan'
+                ]);
+            }
+            
+            if ($book->stock < 1) {
+                abort(422, 'Stok buku habis');
+            }
+
+            $loan->update([
+                'status' => 'approved',
+                'loan_date' => $validated['loan_date'],
+                'due_date' => $validated['due_date']
+            ]);
+
+            $book->decrement('stock');
         });
 
         return response()->json([
             'success' => true,
-            'message' => 'Loan status successfully updated'
+            'message' => 'Berhasil disetujui'
+        ]);
+    }
+
+    public function handleReject ($id) {
+        DB::transaction(function () use ($id) {
+            $loan = Loan::whereKey($id)->first();
+
+            if (in_array($loan->status, ['completed', 'rejected', 'canceled'])) {
+                throw ValidationException::withMessages([
+                    'Peminjaman sudah berakhir'
+                ]);
+            };
+
+            if ($loan->status === 'approved') {
+                throw ValidationException::withMessages([
+                    'Peminjaman sudah disetujui'
+                ]);
+            };
+
+            $loan->update([
+                'status' => 'rejected'
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Peminjaman berhasil ditolak'
         ]);
     }
 

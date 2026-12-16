@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAuth } from '@/stores/auth';
 import { LogOut } from '@lucide/vue';
+import Sidebar from '../components/Sidebar.vue';
 
 const auth = useAuth()
 const handleLogout = () => {
@@ -9,7 +10,10 @@ const handleLogout = () => {
 </script>
 
 <template>
-    <h1>Admin area</h1>
-
-    <button type="button" @click="handleLogout" class="flex items-center gap-2 m-10 bg-blue-700 text-white p-2 rounded-md cursor-pointer"><LogOut />Logout</button>
+    <Sidebar />
+    <div class="h-fit w-full pl-64">
+        <div class="p-5">
+            <h1>Admin area</h1>
+        </div>
+    </div>
 </template>

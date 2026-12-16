@@ -29,7 +29,7 @@ const toggleShowMenu = () => {
                 <router-link to="/books"
                     :class="route.path.startsWith('/books') ? 'text-blue-700' : 'text-black hover:text-blue-700'">Books</router-link>
                 <router-link to="/myloans"
-                    :class="route.path === '/' ? 'text-blue-700' : 'text-black hover:text-blue-700'">My loans</router-link>
+                    :class="route.path === '/myloans' ? 'text-blue-700' : 'text-black hover:text-blue-700'">My loans</router-link>
             </nav>
             <div class="flex flex-col relative items-end">
                 <button type="button" @click="toggleShowMenu" class="flex cursor-pointer items-center gap-2">

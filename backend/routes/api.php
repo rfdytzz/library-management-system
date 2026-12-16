@@ -25,7 +25,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::delete('/books/{id}', [BookController::class, 'destroy']);
 
     Route::get('/loans', [LoanController::class, 'index']);
-    Route::put('/loans/{id}', [LoanController::class, 'updateStatus']);
+    Route::put('/loans/{id}/approve', [LoanController::class, 'handleApprove']);
+    Route::put('/loans/{id}/reject', [LoanController::class, 'handleReject']);
 });
 
 Route::middleware(['auth:sanctum', 'role:admin,member'])->group(function () {
