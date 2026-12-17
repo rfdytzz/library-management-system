@@ -12,11 +12,11 @@ const handleLogout = () => {
 }
 
 const { loans, total, message, errorMessage, loading } = storeToRefs(useAdminLoans())
-const { getAdminLoans, handleApprove, handleCancel } = useAdminLoans()
+const { getAdminLoans, handleApprove, handleCancel, handleComplete } = useAdminLoans()
 
 const date = ref({
     loan_date: '',
-    due_date: ''
+    due_date: '',
 })
 
 const closeMessage = () => {
@@ -38,6 +38,24 @@ const approve = async () => {
 
     if (isSuccess) {
         showApprove.value = false
+    }
+}
+
+const showComplete = ref(false)
+const showCompleteId = ref(0)
+const returned_at = ref('')
+const toggleShowComplete = (id) => {
+    message.value = ''
+    errorMessage.value = ''
+    showCompleteId.value = id
+    showComplete.value = !showComplete.value
+}
+
+const complete = async () => {
+    const isSuccess = await handleComplete(showCompleteId.value, returned_at.value)
+    
+    if (isSuccess) {
+        showComplete.value = false
     }
 }
 
@@ -166,7 +184,7 @@ onMounted(() => {
                                     </button>
                                 </div>
                                 <div v-if="item.status === 'approved'" class="flex items-center gap-2">
-                                    <button
+                                    <button @click="toggleShowComplete(item.id)"
                                         class="px-2 py-1 rounded-md flex items-center gap-1 text-xs bg-blue-500 text-white hover:bg-blue-600 transition duration-100 cursor-pointer">Kembalikan</button>
                                 </div>
                                 <div v-if="item.status === 'canceled'" class="flex items-center gap-2">
@@ -209,6 +227,30 @@ onMounted(() => {
                     <button type="submit"
                         class="flex hover:bg-green-800 items-center flex-1 justify-center px-2 py-1 text-white bg-green-500 cursor-pointer rounded-md">Setujui</button>
                     <button @click="toggleShowApprove"
+                        class="flex hover:bg-red-800 items-center flex-1 justify-center px-2 py-1 text-white bg-red-500 cursor-pointer rounded-md">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div v-if="showComplete" class="w-full h-screen fixed inset-0 flex items-center justify-center bg-black/50">
+        <div class="bg-white p-4 border max-w-md w-md border-gray-200 rounded-md">
+            <p>Selesaikan peminjaman ini? (id: {{ showCompleteId }})</p>
+            <form @submit.prevent="complete" class="flex flex-col w-full col gap-3">
+                <div v-if="errorMessage" class="flex flex-col w-full col gap-3">
+                    <div class="flex w-full items-center mt-3 bg-red-200 p-2 text-red-700 rounded-md">
+                        {{ errorMessage }}
+                    </div>
+                </div>
+                <div class="flex mt-2 flex-col gap-2">
+                    <label for="" class="text-sm font-medium text-black/60">Tgl Pengembalian</label>
+                    <input type="date" name="" id="" v-model="returned_at"
+                        class="focus:outline-0 text-sm border w-full rounded-md border-gray-200 py-2 px-3 focus:border-gray-400 focus:ring-3 ring-gray-300 transition duration-100">
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="submit"
+                        class="flex hover:bg-green-800 items-center flex-1 justify-center px-2 py-1 text-white bg-green-500 cursor-pointer rounded-md">Selesaikan</button>
+                    <button @click="toggleShowComplete"
                         class="flex hover:bg-red-800 items-center flex-1 justify-center px-2 py-1 text-white bg-red-500 cursor-pointer rounded-md">Batal</button>
                 </div>
             </form>

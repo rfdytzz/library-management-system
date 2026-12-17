@@ -75,6 +75,29 @@ export const useAdminLoans = defineStore('adminLoans', () => {
         }
     }
 
+    const handleComplete = async (id, returned_at) => {
+        try {
+            loading.value = true
+            message.value = ''
+            errorMessage.value = ''
+
+            const res = await api.put(`/loans/${id}/complete`, {
+                returned_at: returned_at
+            })
+            message.value = res.data.message
+
+            getAdminLoans()
+            return true
+        } catch (error) {
+            console.log(error?.response?.data?.message)
+            errorMessage.value = error?.response?.data?.message
+
+            return false
+        } finally {
+            loading.value = false
+        }
+    }
+
     return {
         loans,
         loan,
@@ -85,6 +108,7 @@ export const useAdminLoans = defineStore('adminLoans', () => {
         getAdminLoans,
         getShowAdminLoans,
         handleApprove,
-        handleCancel
+        handleCancel,
+        handleComplete
     }
 })

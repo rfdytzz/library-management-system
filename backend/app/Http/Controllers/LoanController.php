@@ -151,6 +151,41 @@ class LoanController extends Controller
         ]);
     }
 
+    public function handleComplete (Request $request, $id) {
+        $validated = $request->validate([
+            'returned_at' => 'required|date'
+        ]);
+
+        DB::transaction(function () use ($validated, $id) {
+            $loan = Loan::whereKey($id)->first();
+            $book = Book::where('id', $loan->book_id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($loan->status, ['completed', 'rejected', 'canceled'])) {
+                throw ValidationException::withMessages([
+                    'Peminjaman sudah berakhir'
+                ]);
+            }
+
+            if ($loan->status === 'pending' ) {
+                throw ValidationException::withMessages([
+                    'Peminjaman belum disetujui'
+                ]);
+            }
+
+            $loan->update([
+                'status' => 'completed',
+                'returned_at' => $validated['returned_at']
+            ]);
+
+            $book->increment('stock');
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Peminjaman berhasil dikembalikan dan diselesaikan'
+        ]);
+    }
+    
     public function myloans () {
         $data = Loan::where('user_id', auth()->id())->with('book.category')-> latest()->get();
         $total = Loan::where('user_id', auth()->id())->count();
