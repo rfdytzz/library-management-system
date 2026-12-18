@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class BookController extends Controller
 {
     public function index () {
-        $data = Book::with('category')->paginate(10);
+        $data = Book::with('category')->latest()->paginate(10);
 
         return response()->json([
             'success' => true,
@@ -77,6 +79,54 @@ class BookController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Book successfully edited'
+        ]);
+    }
+
+    public function addStock (Request $request, $id) {
+        $validated = $request->validate([
+            'qty' => 'required|numeric|min:0'
+        ]);
+
+        $book = DB::transaction(function () use ($validated, $id) {
+            $book = Book::whereKey($id)->lockForUpdate()->first();
+
+            if ($validated['qty'] <= 0) {
+                return throw ValidationException::withMessages([
+                    'stok tidak ditambah'
+                ]);
+            }
+            $book->increment('stock', $validated['qty']);
+
+            return $book;
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Stok buku ' . $book->name . ' berhasil ditambah'
+        ]);
+    }
+    public function reduceStock (Request $request, $id) {
+        $validated = $request->validate([
+            'qty' => 'required|numeric|min:0'
+        ]);
+
+        $book = DB::transaction(function () use ($validated, $id) {
+            $book = Book::whereKey($id)->lockForUpdate()->first();
+
+            if ($validated['qty'] <= 0) {
+                return throw ValidationException::withMessages([
+                    'stok tidak dikurang'
+                ]);
+            }
+
+            $book->decrement('stock', $validated['qty']);
+
+            return $book;
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Stok buku ' . $book->name . ' berhasil dikurangi'
         ]);
     }
 

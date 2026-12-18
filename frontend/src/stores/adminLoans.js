@@ -1,4 +1,4 @@
-import api from "@/pages/lib/api";
+import api from "@/lib/api";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 

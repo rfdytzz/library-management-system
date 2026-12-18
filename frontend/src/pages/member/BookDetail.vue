@@ -37,7 +37,7 @@ onMounted(() => {
     <div class="h-fit pt-25 px-5 w-full ">
         <div class="w-full h-fit p-5 grid gap-5 grid-cols-4">
             <div class="flex flex-col gap-2">
-                <img :src="book.photo" class="rounded-md" alt="">
+                <img :src="`http://localhost:8000/storage/${book.photo}`" class="rounded-md" alt="">
                 <div class="flex flex-col">
                     <button @click="toggleShow"
                         class="bg-blue-700 flex items-center justify-center py-2 rounded-md font-medium text-white hover:bg-blue-800 transition duration-100 cursor-pointer">Ajukan

@@ -19,7 +19,7 @@ onMounted(() => {
         <div class="w-full h-fit p-5 grid gap-5 grid-cols-5">
             <div v-for="item in books" class="bg-white flex flex-col border border-gray-200 rounded-md overflow-hidden">
                 <div class="flex items-center relative">
-                    <img :src="item.photo" alt="">
+                    <img :src="`http://localhost:8000/storage/${item.photo}`" alt="">
                     <div class="flex flex-col items-end gap-2 top-4 right-4 absolute">
                         <div class="flex text-sm items-center bg-white gap-1 py-1 px-2 rounded-md">
                             <span class="font-bold">{{ item.category.name }}</span>

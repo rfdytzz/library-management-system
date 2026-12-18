@@ -1,5 +1,6 @@
+import Books from '@/pages/admin/Books.vue'
 import Dashboard from '@/pages/admin/Dashboard.vue'
-import DetailLoans from '@/pages/admin/DetailLoans.vue'
+import EditBook from '@/pages/admin/EditBook.vue'
 import Loans from '@/pages/admin/Loans.vue'
 import Users from '@/pages/admin/Users.vue'
 import Login from '@/pages/auth/Login.vue'
@@ -21,10 +22,12 @@ const router = createRouter({
 
     { path: '/myloans', component: MyLoans, meta: { auth: true, role: 'member' } },
     { path: '/admin', component: Dashboard, meta: { auth: true, role: 'admin' } },
+    { path: '/admin/books', component: Books, meta: { auth: true, role: 'admin' } },
+    { path: '/admin/books/add', component: EditBook, meta: { auth: true, role: 'admin' } },
+    { path: '/admin/books/edit/:id', component: EditBook, meta: { auth: true, role: 'admin' } },
     { path: '/admin/users', component: Users, meta: { auth: true, role: 'admin' } },
 
     { path: '/admin/loans', component: Loans, meta: { auth: true, role: 'admin' } },
-    { path: '/admin/loans/:id', component: DetailLoans, meta: { auth: true, role: 'admin' } },
 
     { path: '/books', component: Member, meta: { auth: true, role: 'member' } },
     { path: '/books/:id', component: BookDetail, meta: { auth: true, role: 'member' } },
@@ -54,7 +57,11 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.role && to.meta.role !== auth?.user?.role) {
-    return '/forbidden'
+    if (auth?.user?.role === 'admin') {
+      return '/admin'
+    }
+
+    return '/'
   }
 })
 
